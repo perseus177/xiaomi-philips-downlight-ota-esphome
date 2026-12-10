@@ -32,7 +32,8 @@ static int boot_decision(const unsigned char *orig0)
         unsigned a = (c[0] & 4) ? (c[5] | c[6] << 8 | c[7] << 16) : (c[2] | c[3] << 8 | c[4] << 16);
         return a == 0x102000 ? 0 : 8;
     }
-    return ((c[0] & 7) == 1 || (c[0] & 7) == 4) ? 1 : 7;                    /* user2 would be 0x81000 = empty */
+    if ((c[0] & 7) == 1 || (c[0] & 7) == 4) return 1;                       /* user1 */
+    return flash[0x81000] == 0xE9 ? 7 : 1;                                  /* user2 @0x81000 empty -> bootloader falls back to stock user1 */
 }
 
 static int cfg_checksum_ok(void)

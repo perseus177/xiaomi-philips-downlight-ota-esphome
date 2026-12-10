@@ -61,7 +61,8 @@ light:
     constant_brightness: true              # cold+warm sum = brightness, like stock
     gamma_correct: 0                       # linear, keeps the channel ratio (= colour) like stock
     default_transition_length: 350ms
-    restore_mode: RESTORE_DEFAULT_OFF
+    restore_mode: ALWAYS_OFF            # off after a power cut (so a lamp never comes back on while you are away);
+                                        # use RESTORE_DEFAULT_OFF instead to restore the pre-outage state
 
 text_sensor:
   - platform: wifi_info

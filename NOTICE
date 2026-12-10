@@ -1,0 +1,17 @@
+xiaomi-philips-downlight-ota-esphome
+
+Published by perseus177, who owns the lamps and verified every step on real hardware.
+
+The reverse engineering, the tools, the documentation and the measurements in this
+repository were produced with Claude Code (Anthropic's AI coding agent) working on the
+owner's behalf. This is disclosed openly; nothing here is presented as hand-written by a
+person who did not write it.
+
+This project is not affiliated with, endorsed by, or supported by Xiaomi, Signify/Philips,
+or Espressif. "Xiaomi", "Philips" and "Zhirui" are trademarks of their respective owners
+and are used here only to identify the hardware. Flashing your lamp voids its warranty and
+removes the Xiaomi firmware. Use at your own risk.
+
+No firmware images, memory dumps or other copyrighted binaries of the stock product are
+included; the documentation only references public sources (dgiese/dustcloud-documentation,
+arendst/Tasmota#3055).

@@ -1,0 +1,126 @@
+# Xiaomi Philips Zhirui downlight (philips.light.downlight), ESP-WROOM-02.
+# The LED driver has TWO white channels: GPIO12 = cold white, GPIO15 = warm white (cwww).
+# NOTE: syssi/esphome-xiaomi-philips-light (`xiaomi_light`, GPIO15 = brightness, GPIO12 = CCT ratio) is right for the
+# BULB, not for this downlight - with it the warm LEDs stay fully on and the lamp can never get as cold as stock.
+# Verified side by side against the stock firmware at 100 % / 4700 K and 3500 K.
+substitutions:
+  name: philips-downlight-1
+  friendly_name: Philips Downlight 1
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp8266:
+  board: esp_wroom_02          # 2 MB map (the module is 4 MB; this matches the SDK sectors at 0x1fb-0x1ff)
+  restore_from_flash: true
+
+logger:
+  level: INFO
+  esp8266_store_log_strings_in_flash: false
+
+api:                           # add `encryption: key: !secret api_key` if you want an encrypted API
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  min_auth_mode: WPA2
+  power_save_mode: none        # ESP8266 otherwise misses ARP broadcasts relayed from WiFi clients
+  ap:
+    ssid: "${name} fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+web_server:
+  port: 80
+  version: 3
+  local: true                  # JS/CSS embedded, works without internet
+  log: true
+
+output:
+  - platform: esp8266_pwm
+    pin: GPIO12
+    id: out_cold
+  - platform: esp8266_pwm
+    pin: GPIO15
+    id: out_warm
+
+light:
+  - platform: cwww
+    name: Light
+    id: downlight
+    cold_white: out_cold
+    warm_white: out_warm
+    cold_white_color_temperature: 5714 K   # same range the stock FW reports to Home Assistant (175-333 mired)
+    warm_white_color_temperature: 3003 K
+    constant_brightness: true              # cold+warm sum = brightness, like stock
+    gamma_correct: 0                       # linear, keeps the channel ratio (= colour) like stock
+    default_transition_length: 350ms
+    restore_mode: RESTORE_DEFAULT_OFF
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP address
+      entity_category: diagnostic
+    mac_address:
+      name: MAC address
+      entity_category: diagnostic
+    ssid:
+      name: WiFi network
+      entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: Restart
+    entity_category: config
+
+sensor:
+  - platform: wifi_signal
+    id: wifi_dbm
+    internal: true
+    update_interval: 60s
+  - platform: copy
+    source_id: wifi_dbm
+    name: WiFi signal
+    unit_of_measurement: "%"
+    device_class: ""
+    accuracy_decimals: 0
+    icon: mdi:wifi
+    entity_category: diagnostic
+    filters:
+      - lambda: return min(max(2 * (x + 100.0), 0.0), 100.0);
+  - platform: uptime
+    name: Uptime
+    accuracy_decimals: 0
+    entity_category: diagnostic
+  - platform: ntc                          # NTC on the LED driver board (A0)
+    name: Driver temperature
+    accuracy_decimals: 1
+    sensor: resistance0
+    calibration:
+      b_constant: 3950
+      reference_temperature: 25°C
+      reference_resistance: 100000
+  - platform: resistance
+    id: resistance0
+    internal: true
+    sensor: adc0
+    configuration: DOWNSTREAM
+    resistor: 500000
+    reference_voltage: 3.3
+  - platform: adc
+    id: adc0
+    internal: true
+    pin: A0
+    update_interval: 60s
+    filters:
+      - median:
+          window_size: 3
+          send_every: 1
+          send_first_at: 1

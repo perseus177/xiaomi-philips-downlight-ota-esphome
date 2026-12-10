@@ -1,0 +1,23 @@
+# secrets and per-device data — never commit
+secrets.yaml
+session.json
+struct.bin
+*.token
+qr.png
+miqr.png
+
+# build artifacts
+*.bin
+*.elf
+*.o
+.esphome/
+__pycache__/
+*.pyc
+
+# logs
+otalog.txt
+otadns.txt
+otarelay.log
+*.log
+/copier/test_host
+/copier/copier.elf

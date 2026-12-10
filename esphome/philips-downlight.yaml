@@ -97,8 +97,12 @@ sensor:
       - lambda: return min(max(2 * (x + 100.0), 0.0), 100.0);
   - platform: uptime
     name: Uptime
-    accuracy_decimals: 0
+    device_class: duration
+    unit_of_measurement: d          # these lamps run on permanent power; days is the sensible unit
+    accuracy_decimals: 2
     entity_category: diagnostic
+    filters:
+      - lambda: return x / 86400.0;   # seconds -> days
   - platform: ntc                          # NTC on the LED driver board (A0)
     name: Driver temperature
     accuracy_decimals: 1

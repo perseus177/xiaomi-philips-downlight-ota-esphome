@@ -7,8 +7,13 @@ stock firmware `1.3.0_0021`) **over WiFi**, without opening the lamp and without
 > lamps and verified every step on real hardware. The reverse engineering, the tools, this text and the measurements
 > were made with **Claude Code (Anthropic's AI agent)** acting on the owner's behalf. See [NOTICE](NOTICE).
 
-**Status:** done on 3 lamps (December 2026). The result is byte-identical to flashing over a serial cable.
-Until now the community considered these lamps UART-only (see Tasmota issue #3055).
+**Status:** done on 3 lamps here, and on 11 more by a contributor (December 2026). The result is byte-identical to
+flashing over a serial cable. Until now the community considered these lamps UART-only (see Tasmota issue #3055 and the
+Home Assistant thread below).
+
+**Questions / discussion:** the Home Assistant Community thread
+[*Flash Esphome on Phillips Downlight Zhirui*](https://community.home-assistant.io/t/flash-esphome-on-phillips-downlight-zhirui/547928)
+is where these lamps are discussed (until now via teardown + UART).
 
 ## Why the stock OTA never worked on these lamps
 
@@ -139,6 +144,7 @@ Because these units ship with a working 2 MB `1024+1024` slot layout, they can b
 
 - [dgiese/dustcloud-documentation](https://github.com/dgiese/dustcloud-documentation) — stock firmware images, PCB photos.
 - [arendst/Tasmota#3055](https://github.com/arendst/Tasmota/issues/3055) — the community thread and a public flash dump.
+- [Home Assistant Community: *Flash Esphome on Phillips Downlight Zhirui*](https://community.home-assistant.io/t/flash-esphome-on-phillips-downlight-zhirui/547928) — the teardown/UART discussion that preceded this over-the-air method.
 - [syssi/esphome-xiaomi-philips-light](https://github.com/syssi/esphome-xiaomi-philips-light) — NTC sensor wiring
   (its `xiaomi_light` component is for the bulb; the downlight needs `cwww`).
 - Espressif ESP8266 SDK (boot loaders, init data).

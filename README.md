@@ -47,13 +47,12 @@ Short version (details and addresses in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS
 - A Linux box with Python 3, [ESPHome](https://esphome.io), the `xtensa-lx106-elf` GCC toolchain (e.g. Espressif
   esp-2020r3), `esptool`, and `python-miio` + `micloud` + `requests` (pip).
 - `esp_init_data_default_v05.bin` from the Espressif ESP8266_NONOS_SDK (`bin/`).
-- For the host tests: a public 2 MB Zhirui flash dump (attachment `flash_contents2.bin.gz` in arendst/Tasmota#3055)
-  and the stock app image (dgiese/dustcloud-documentation, `philips.light.downlight/firmware/1.3.0_0021`).
-  These binaries are **not** included here (they are third-party proprietary firmware). The stock image is
-  pinned to a permalink so it stays retrievable even if upstream moves files:
-  [`fdbb4a0b…_upd_philips.light.downlight.bin`](https://github.com/dgiese/dustcloud-documentation/blob/4cac50162ba039b87178c58d7412250b1317aff4/philips.light.downlight/firmware/1.3.0_0021/fdbb4a0b68b2d340c9d7615984f0a09b_upd_philips.light.downlight.bin)
-  — 388968 bytes, MD5 `fdbb4a0b68b2d340c9d7615984f0a09b` (the MD5 is the filename, so any mirror or Wayback copy
-  is self-verifying).
+- For the host tests: a public 2 MB Zhirui flash dump (attachment `flash_contents2.bin.gz` in arendst/Tasmota#3055).
+  This dump is **not** included here.
+- The stock app image is only needed for the `1.3.9_0024` downgrade (see that section). A copy is kept in
+  [`firmware/1.3.0_0021/`](firmware/) with its provenance; it is third-party Xiaomi/Philips firmware, not ours,
+  taken from [dgiese/dustcloud-documentation](https://github.com/dgiese/dustcloud-documentation)
+  (see [`firmware/README.md`](firmware/README.md) for the exact source and MD5).
 - The lamp's **miIO token** (e.g. from Home Assistant's `xiaomi_miio` integration) and its **Mi cloud device id (did)**.
 - The Mi Home account that owns the lamp (QR login, no password typed anywhere).
 - Control over your DHCP server (to give the lamp a different DNS server for a while).
@@ -98,8 +97,10 @@ still register `get_mem` (returning `-30000` instead of `-10000`), but reject `"
 Because these units ship with a working 2 MB `1024+1024` slot layout, they can be downgraded over the air to
 `1.3.0_0021` first, without opening the lamp:
 
-1. Serve the official stock `1.3.0_0021` binary ([`fdbb4a0b68b2d340c9d7615984f0a09b_upd_philips.light.downlight.bin`](https://github.com/dgiese/dustcloud-documentation/blob/4cac50162ba039b87178c58d7412250b1317aff4/philips.light.downlight/firmware/1.3.0_0021/fdbb4a0b68b2d340c9d7615984f0a09b_upd_philips.light.downlight.bin),
-   388968 bytes, MD5 `fdbb4a0b68b2d340c9d7615984f0a09b`) via `otalog.py` and push it with
+1. Serve the official stock `1.3.0_0021` binary
+   ([`firmware/1.3.0_0021/fdbb4a0b…_upd_philips.light.downlight.bin`](firmware/1.3.0_0021/fdbb4a0b68b2d340c9d7615984f0a09b_upd_philips.light.downlight.bin),
+   388968 bytes, MD5 `fdbb4a0b68b2d340c9d7615984f0a09b`; origin in [`firmware/README.md`](firmware/README.md))
+   via `otalog.py` and push it with
    `zhirui.py push --md5 fdbb4a0b68b2d340c9d7615984f0a09b …`. It installs into `user2` (`0x101000`) and reboots into
    `1.3.0_0021` in pairing mode (`philips-light-downlight_miap…`, as the WiFi config format differs between `1.3.9` and
    `1.3.0`).

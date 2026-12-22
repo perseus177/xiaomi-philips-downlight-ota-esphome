@@ -21,3 +21,6 @@ otarelay.log
 *.log
 /copier/test_host
 /copier/copier.elf
+
+# but DO keep the vendored stock firmware (see firmware/README.md)
+!firmware/**/*.bin

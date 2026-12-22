@@ -82,11 +82,42 @@ Short version (details and addresses in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS
     (stock scenes from the firmware: 1 = 100 % / 5700 K, 2 = 80 % / 4000 K, 3 = 50 % / 3000 K, 4 = 10 % / 3000 K).
 12. **Clean up:** restore the lamp's normal DNS, stop `otadns.py` / `otalog.py`, delete `struct.bin` and `session.json`.
 
+## Units on stock `1.3.9_0024` (OTA downgrade to `1.3.0_0021`)
+
+Newer batches (observed on a `44:23:7C` unit running `1.3.9_0024`, still ESP8266 / `wifi_fw_ver 1.5.0-dev(7efd021)`)
+still register `get_mem` (returning `-30000` instead of `-10000`), but reject `"open sesame"` — so `precheck` fails.
+Because these units ship with a working 2 MB `1024+1024` slot layout, they can be downgraded over the air to
+`1.3.0_0021` first, without opening the lamp:
+
+1. Serve the official stock `1.3.0_0021` binary (`fdbb4a0b68b2d340c9d7615984f0a09b_upd_philips.light.downlight.bin`
+   from `dgiese/dustcloud-documentation`) via `otalog.py` and push it with
+   `zhirui.py push --md5 fdbb4a0b68b2d340c9d7615984f0a09b …`. It installs into `user2` (`0x101000`) and reboots into
+   `1.3.0_0021` in pairing mode (`philips-light-downlight_miap…`, as the WiFi config format differs between `1.3.9` and
+   `1.3.0`).
+2. Re-pair the lamp in Mi Home (or add manually under *Philips Zhirui Downlight*) and grab its new token. `precheck`
+   now works and reports `boot version 6`, `sdk chip_size 0x200000`, `running user2`.
+3. Push the same official `1.3.0_0021` binary a **second time** — `1.3.0_0021` writes it to `user1` (`0x1000`) and
+   reboots into `user1` (keeping WiFi credentials and token). `precheck` now prints `READY`, and the standard overflow
+   procedure works identically.
+
 ## Gotchas we hit
 
 - Some routers (here: a WiFi 7 router with a merged 2.4/5 GHz network + MLO) do not forward ARP broadcasts to
   2.4 GHz clients: a freshly booted wired build machine or a 5 GHz client cannot reach the lamp for minutes.
   `tools/otarelay.py` on a host that *can* reach it works around this for `esphome upload`.
+- **TCP stalls / `ConnectionResetError(104)` mid-download:** on some 2.4 GHz APs (observed on OpenWrt `mt76`), unpaced
+  4 KB bursts collide with the ESP8266's ~50 ms 4 KB flash sector erases, pushing Linux TCP into multi-second RTO
+  backoff (`rto > 10 s`) until the lamp's OTA socket times out and resets after ~90–160 KB. Running
+  `otalog.py --pace` (Linux `TIOCOUTQ` ACK-pacing: `2×1024 B` per ACK wait + `50 ms` pause every 4 KB sector) fixes
+  this (~25–40 s per pass, verified across 33/33 consecutive passes on 11 lamps) and guarantees `FULL sent` only logs
+  after the lamp has genuinely ACKed every byte. Avoid putting an SSH tunnel or large-buffer proxy in front of
+  `otalog.py`, as the buffer can mask mid-download resets and log `FULL sent` prematurely. Note this rules out the
+  port-80 reverse proxy from step 6 of the procedure: with `--pace`, run `otalog.py` on port 80 directly (so the
+  lamp talks to it with nothing buffering in between), then restore the proxy afterwards if you need it.
+- **Router DNS alternative:** on routers running `dnsmasq` (e.g. OpenWrt), a temporary
+  `address=/cdn.cnbj0.fds.api.mi-img.com/<SERVER_IP>` rule can be used instead of `otadns.py` + per-lamp DHCP DNS.
+- **WPA2/WPA3 (`sae-mixed`):** the 2017 ESP8266 RTOS SDK fails the 4-way handshake on `sae-mixed` SSIDs; use pure WPA2
+  (`psk2`) for the stock firmware.
 - The device ignores a miIO message id it has recently seen from the same client → `zhirui.py` uses one persistent
   connection and a random starting id.
 - `get_mem` with a length > 4 overflows a heap buffer in the stock firmware — the tool always reads 4 bytes.

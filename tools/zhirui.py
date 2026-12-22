@@ -115,7 +115,7 @@ def cmd_push(a, d):
     print(ts(), "before: life", i["life"], "fw", i["fw_ver"], flush=True)
     params = {"mode": "normal", "install": "1", "app_url": a.url, "file_md5": a.md5, "proc": "dnld install"}
     print(ts(), "push", c.request(api, {"data": json.dumps({"method": "miIO.ota", "params": params})}), flush=True)
-    last, lastlife, end = None, None, time.time() + 420
+    last, lastlife, saw_dl, end = None, None, False, time.time() + 420
     while time.time() < end:
         try:
             st = d.send("miIO.get_ota_state")
@@ -123,12 +123,14 @@ def cmd_push(a, d):
             if st != last:
                 print(ts(), "state", st, flush=True)
                 last = st
+            if st in ("downloading", "installing"):
+                saw_dl = True
             if st in ("failed", "idle") and time.time() - T0 > 30:
                 life = d.send("miIO.info")["life"]
                 if lastlife is not None and life < lastlife:
                     print(ts(), "!!! REBOOTED, life", life, flush=True)
                 lastlife = life
-                if st == "failed":
+                if st == "failed" or saw_dl:
                     break
         except Exception:
             pass

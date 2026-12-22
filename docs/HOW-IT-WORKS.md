@@ -43,6 +43,16 @@ The OTA verify is `~CRC32` over `[S40, len-4)` compared against the last 4 bytes
 first sector of the OTA target (`0x101000`), retries 3×, and does **not** reboot. There is **no upper bound** on how
 much it writes — the file is streamed to flash sequentially starting at `0x101000`.
 
+### Newer `1.3.9_0024` units (`1024+1024` flash map)
+
+Later production units (observed on a `44:23:7C` unit with `fw_ver 1.3.9_0024`) still run the same ESP8266 /
+`wifi_fw_ver 1.5.0-dev(7efd021)` SDK, `boot_v1.6.1`, Winbond W25Q32 (`ef4016`), and `sdk chip_size 0x200000` (so
+system params still live at `0x1fb000`–`0x1ff000`). On `1.3.9_0024`, `get_mem` remains in the command table (returning
+`-30000` rather than `-10000`) but rejects `"open sesame"`. However, these units have a working 2 MB `1024+1024` slot
+map: pushing the official `1.3.0_0021` image once installs it to `user2` (`0x101000`) and boots it (re-enabling
+`get_mem`), and pushing `1.3.0_0021` a second time installs it to `user1` (`0x1000`) and switches back to `user1` —
+leaving the unit in the exact `READY` state expected by `ovf2.py`.
+
 ## 3. The boot config and "enhance boot"
 
 The SDK keeps a boot-control struct in RAM at `0x3ffefde8` (0x48c bytes), mirrored to flash sectors `0x1fd000`
